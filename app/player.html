@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>__제목__</title>
+<meta name="claude:search" content="만화를 한 쪽씩 보여 주며 대사를 목소리로 읽어 주는 만화 음성책입니다. 듣기를 누르면 말하는 순서대로 말풍선이 밝아지고, 말풍선을 누르면 그 대사만 들을 수 있습니다. 읽는 속도와 해설 켜고 끄기가 있습니다.">
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{color-scheme:light;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;background:#f3eee3;color:#2b2622;font:17px/1.5 "Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;word-break:keep-all}
+header{display:flex;align-items:center;gap:14px;padding:10px 18px}
+h1{font-size:18px;margin:0;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+button,select{font:inherit;color:inherit;background:#fff;border:1px solid #cbbfa9;border-radius:10px;min-height:46px;padding:0 16px;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}button:focus-visible,select:focus-visible{outline:3px solid #1c6b57;outline-offset:2px}
+label{display:flex;align-items:center;gap:8px;white-space:nowrap;min-height:46px;cursor:pointer}input{width:20px;height:20px;accent-color:#c8500a}
+main{position:relative;min-height:0;display:grid;place-items:center;padding:0 12px;container-type:size}
+#page{position:relative;overflow:hidden;border-radius:6px;background:#fff;box-shadow:0 3px 18px #5a48302e;width:min(100%,calc(100cqh*var(--r)));aspect-ratio:var(--r)}
+#page img{width:100%;height:100%;display:block}
+.spot{position:absolute;padding:0;min-height:0;background:transparent;border:0;border-radius:14px}
+.spot:hover{box-shadow:0 0 0 3px #c8500a88}
+.spot.on{z-index:2;box-shadow:0 0 0 4px #e8660f,0 0 0 4000px #1d15104d;pointer-events:none}
+#start{position:absolute;inset:0;z-index:3;border:0;border-radius:0;background:#1d151066;display:grid;place-items:center}
+#start[hidden]{display:none}#start span{background:#c8500a;color:#fff;font-size:24px;font-weight:700;padding:18px 36px;border-radius:14px}
+#cap{min-height:74px;padding:10px 18px 4px;text-align:center;font-size:20px;display:flex;align-items:center;justify-content:center}
+#cap b{color:#a53f04;margin-right:10px;white-space:nowrap}
+footer{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;padding:6px 12px 8px}
+#play{background:#c8500a;border-color:#c8500a;color:#fff;font-weight:700;min-width:130px}#num{min-width:64px;text-align:center;font-variant-numeric:tabular-nums}
+small{flex-basis:100%;text-align:center;color:#6b6051;font-size:13px}
+@media(max-width:640px){header{padding:8px 12px}h1{font-size:15px}#cap{font-size:18px;min-height:112px}footer button,footer select{padding:0 12px}#play{min-width:104px}main{padding:0 6px}}
+@media(max-height:480px){#cap{min-height:44px;font-size:16px;padding:4px 12px}header{padding:2px 12px}small{display:none}}
+</style></head><body>
+<header><h1>__제목__</h1><label><input type="checkbox" id="nar" checked>해설도 읽기</label></header>
+<main><div id="page"></div></main>
+<div id="cap" aria-live="polite"></div>
+<footer><button id="prev">이전</button><button id="play">듣기</button><button id="next">다음</button><span id="num"></span>
+<select id="speed" aria-label="읽는 속도"><option value=".85">천천히</option><option value="1" selected>보통 속도</option><option value="1.2">빠르게</option></select>
+<button id="full">전체화면</button><small>말풍선을 누르면 그 대사만 들을 수 있어요. 목소리는 AI(Supertonic 2)로 만들었습니다.</small></footer>
+<script>
+const B=__자료__;
+const $=i=>document.getElementById(i),au=new Audio();let p=0,l=0,on=false,one=false,timer=0,started=false;
+function draw(){const P=B.pages[p],d=$('page');d.style.setProperty('--r',P.w/P.h);d.replaceChildren();
+ const im=new Image();im.src=P.img;im.alt=(p+1)+'쪽 만화';d.append(im);
+ P.lines.forEach((x,i)=>{const b=document.createElement('button'),[a,c,e,f]=x.box;b.className='spot';b.setAttribute('aria-label',x.who+': '+x.text);
+  b.style.cssText=`left:${a*100}%;top:${c*100}%;width:${(e-a)*100}%;height:${(f-c)*100}%`;b.onclick=()=>{started=true;one=true;on=true;l=i;say()};d.append(b)});
+ if(!started){const s=document.createElement('button');s.id='start';s.innerHTML='<span>만화 듣기</span>';s.onclick=play;d.append(s)}
+ $('num').textContent=(p+1)+' / '+B.pages.length;$('prev').disabled=p===0;$('next').disabled=p===B.pages.length-1;mark()}
+function mark(){document.querySelectorAll('.spot').forEach((e,i)=>e.classList.toggle('on',on&&i===l));const x=B.pages[p].lines[l];$('cap').replaceChildren();
+ if(on&&x){const b=document.createElement('b');b.textContent=x.who;$('cap').append(b,x.text)}$('play').textContent=on?'멈춤':'듣기'}
+function say(){clearTimeout(timer);const x=B.pages[p].lines[l];if(!x)return turn();if(!one&&(x.narr||x.who==='해설')&&!$('nar').checked){l++;return say()}
+ mark();au.src=x.audio;au.playbackRate=+$('speed').value;au.play().catch(e=>{if(e.name!=='AbortError')halt()})}
+function turn(){if(p<B.pages.length-1){p++;l=0;draw();timer=setTimeout(say,700)}else{on=false;p=0;l=0;draw()}}
+function step(){if(!on)return;if(one){one=false;l++;return halt()}l++;timer=setTimeout(say,300)}
+au.onended=step;au.onerror=()=>{if(on)step()};
+function halt(){on=false;one=false;clearTimeout(timer);au.pause();mark()}
+function play(){if(on)return halt();started=true;$('start')?.remove();on=true;one=false;say()}
+function go(n){if(p+n<0||p+n>=B.pages.length)return;const was=on&&!one;halt();p+=n;l=0;draw();if(was){on=true;say()}}
+$('play').onclick=play;$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);$('speed').onchange=()=>au.playbackRate=+$('speed').value;
+$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();if(!document.documentElement.requestFullscreen)$('full').hidden=true;
+addEventListener('keydown',e=>{if(/INPUT|SELECT|BUTTON/.test(e.target.tagName)&&e.key===' ')return;if(e.key==='ArrowRight')go(1);else if(e.key==='ArrowLeft')go(-1);else if(e.key===' '){e.preventDefault();play()}});
+draw();
+</script></body></html>

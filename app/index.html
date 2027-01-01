@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>만화 음성책 만들기</title>
+<meta name="description" content="만화 PDF를 넣으면 말풍선을 찾아 목소리로 읽어 주는 음성책을 만듭니다. 파일은 내 컴퓨터 밖으로 나가지 않습니다.">
+<link rel="stylesheet" href="style.css"></head><body>
+<header><strong>만화 음성책 만들기</strong><ol id="steps"><li>만화 넣기</li><li>대사 확인</li><li>듣고 저장</li></ol><button id="again" hidden>다른 만화</button></header>
+<main id="home">
+ <section><h1>내 만화에 목소리를 입혀 보세요</h1><p>만화 PDF를 넣으면 말풍선을 찾아 읽어 주는 음성책이 됩니다.</p>
+ <button id="drop"><b>만화 PDF 고르기</b><span>여기에 끌어다 놓아도 돼요. JPG, PNG 그림도 됩니다.</span></button><input type="file" id="file" accept=".pdf,application/pdf,image/png,image/jpeg,image/webp" multiple hidden>
+ <p id="homeMsg" role="alert"></p>
+ <p class="soft">만화와 대사는 내 컴퓨터 안에서만 처리하고 어디에도 올리지 않아요. 크롬이나 엣지를 쓰는 컴퓨터를 권해요. 목소리를 처음 만들 때 한 번만 265MB를 받으니 와이파이에서 해 주세요.</p><p><a href="../songjang/" target="_blank" rel="noopener">완성된 음성책 먼저 보기</a></p></section>
+ <figure><img src="sample.jpg" alt="말풍선 하나가 밝아지며 대사를 읽어 주는 음성책 화면" width="1280" height="800"></figure>
+</main>
+<main id="edit" hidden>
+ <section id="left"><div id="stage"></div><nav><button id="prev">이전 쪽</button><span id="num"></span><button id="next">다음 쪽</button><button id="add">대사 추가</button></nav></section>
+ <section id="right"><div class="top"><label class="ttl">제목<input id="title" maxlength="80"></label><details id="cast"><summary>등장인물 이름 정하기</summary><div id="names"></div></details><p class="soft" id="tip">틀린 글자를 고치고, 누가 말하는지 골라 주세요. 읽지 않을 줄은 체크를 끄세요.</p></div><div id="list"></div></section>
+ <div id="bar"><div id="stat" role="status"></div><progress id="prog" max="1" value="0" hidden></progress><button id="stop" hidden>멈추기</button><button id="make" class="main">목소리 만들기</button></div>
+</main>
+<main id="done" hidden><iframe id="view" title="완성된 음성책" allow="autoplay; fullscreen"></iframe><div id="end"><p id="doneMsg"></p><button id="back">대사 고치기</button><button id="save" class="main">파일로 저장</button></div></main>
+<dialog id="ask"><p id="askText"></p><div><button value="no">아니요</button><button value="yes" class="main">네</button></div></dialog>
+<footer><span>만든 사람 <a href="https://kis4323-png.github.io/gyulbat-coding/">귤밭코딩</a></span><details><summary>목소리와 프로그램 이용 조건</summary><p>목소리는 Supertone의 Supertonic 2(BigScience Open RAIL-M)로 만듭니다. 다른 사람을 사칭하거나 속이고 괴롭히는 데 쓸 수 없고, 나눠 줄 때는 AI 목소리라고 밝혀 주세요. <a href="https://huggingface.co/Supertone/supertonic-2/blob/main/LICENSE" target="_blank" rel="noopener">조건 원문</a></p><p>글자 읽기 PaddleOCR(Apache 2.0), PDF 열기 PDF.js(Apache 2.0), 계산 ONNX Runtime(MIT), 소리 저장 lamejs(LGPL 3.0)를 씁니다. 만화를 나눠 줄 때는 그 만화를 쓸 권리가 있는지 확인해 주세요.</p></details></footer>
+<script type="module" src="app.js"></script></body></html>
